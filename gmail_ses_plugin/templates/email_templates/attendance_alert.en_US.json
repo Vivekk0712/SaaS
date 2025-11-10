@@ -1,0 +1,5 @@
+{
+  "subject": "Attendance Alert: {{student_name}} - {{date}}",
+  "htmlBody": "<p>Dear {{parent_name}},</p><p>Your child {{student_name}} was marked {{status}} on {{date}}.</p>",
+  "textBody": "Dear {{parent_name}},\nYour child {{student_name}} was marked {{status}} on {{date}}."
+}

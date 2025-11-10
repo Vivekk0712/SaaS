@@ -1,0 +1,71 @@
+import express from "express";
+import pinoHttp from "pino-http";
+import path from "node:path";
+
+import { loadConfig } from "./config/index.js";
+import { SesWrapper } from "./clients/sesClient.js";
+import { createHealthRouter } from "./routes/health.js";
+import { createMessageJobsRouter } from "./routes/messageJobs.js";
+import { EmailQueueConsumer } from "./queues/emailQueueConsumer.js";
+import { EmailService } from "./services/emailService.js";
+import { InMemoryConsentStore } from "./services/consentService.js";
+import { TemplateRenderer } from "./services/templateRenderer.js";
+import { FileTemplateProvider } from "./services/providers/fileTemplateProvider.js";
+import { logger } from "./utils/logger.js";
+import { createSesWebhookRouter } from "./webhooks/sesWebhook.js";
+
+const config = loadConfig();
+
+const rootDir = process.cwd();
+const templateDir =
+  process.env.TEMPLATE_DIR ?? path.join(rootDir, "templates", "email_templates");
+const staticDir = path.join(rootDir, "public");
+const templateProvider = new FileTemplateProvider(templateDir);
+const renderer = new TemplateRenderer(templateProvider);
+const sesWrapper = new SesWrapper(config);
+const consentStore = new InMemoryConsentStore();
+const emailService = new EmailService({
+  sesWrapper,
+  renderer,
+  consentStore
+});
+const queueConsumer =
+  config.queue.mode === "sqs" ? new EmailQueueConsumer({ config, emailService }) : null;
+
+export const createApp = () => {
+  const app = express();
+  app.use(express.json());
+  app.use(
+    pinoHttp({
+      logger,
+      autoLogging: true
+    })
+  );
+
+  if (process.env.ENABLE_FRONTEND !== "false") {
+    app.use(express.static(staticDir));
+  }
+
+  app.use("/health", createHealthRouter());
+  app.use("/api/v1/message-jobs", createMessageJobsRouter(config, { emailService }));
+  app.use("/api/v1/ses", createSesWebhookRouter(consentStore));
+
+  return app;
+};
+
+if (process.env.NODE_ENV !== "test") {
+  const port = process.env.PORT ?? 4000;
+  const app = createApp();
+  app.listen(port, () => {
+    logger.info({ port }, "gmail SES plugin API listening");
+  });
+
+  if (queueConsumer) {
+    queueConsumer.start().catch((error) => {
+      logger.error({ err: error as Error }, "queue consumer crashed");
+      process.exitCode = 1;
+    });
+  } else {
+    logger.info("Queue consumer disabled (QUEUE_MODE=inline)");
+  }
+}
