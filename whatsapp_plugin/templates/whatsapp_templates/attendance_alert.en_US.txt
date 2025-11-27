@@ -1,3 +1,0 @@
-Hello {{parent_name}}, your child {{student_name}} was marked {{status}} on {{date}}.
-
-

@@ -31,22 +31,22 @@ Open http://localhost:4100 and click "Click here to test with hello_world templa
 ✅ Plugin configured and running  
 ✅ Local templates created  
 ✅ API endpoints working  
-❌ **Meta templates need to be created** (see below)
+✅ **Meta template created** (`attendance_alert` with language `en`)  
+⏳ **Waiting for Meta approval** (check status in Meta Business Manager)
 
-## ⚠️ Important: Template Approval Required
+## ⚠️ Important: Template Configuration
 
-WhatsApp requires all message templates to be **pre-approved by Meta** before use.
+Your `attendance_alert` template has been created in Meta Business Manager:
 
-### Current Error
-```
-"Template name (attendance_alert) does not exist in en_US"
-```
+### Template Details
+- **Message**: "Attendance alert: {{1}} was marked {{2}} on {{3}} as per school records."
+- **Language**: `en` (English) - **Note**: Not `en_US`
+- **Parameters**: student_name, status, date
 
-### Solution
-1. **Test now**: Use pre-approved `hello_world` template
-2. **For production**: Create templates in Meta Business Manager
+### Usage
+Use `"language": "en"` in your API calls (not `en_US`).
 
-**See `QUICK_START.md` for step-by-step instructions.**
+**See `TEMPLATE_UPDATE.md` for complete details.**
 
 ## 📚 Documentation
 
@@ -65,9 +65,13 @@ Content-Type: application/json
 {
   "tenantId": "demo-school",
   "type": "transactional",
-  "templateName": "hello_world",
-  "language": "en_US",
-  "payload": {},
+  "templateName": "attendance_alert",
+  "language": "en",
+  "payload": {
+    "student_name": "Rahul",
+    "status": "Absent",
+    "date": "2025-11-17"
+  },
   "recipients": [
     {
       "phone": "+918850623515",
@@ -85,8 +89,8 @@ Content-Type: application/json
 ## 📝 Templates
 
 ### Available Templates
-- ✅ `hello_world` - Pre-approved test template
-- ❌ `attendance_alert` - Needs Meta approval
+- ✅ `hello_world` - Pre-approved test template (language: `en_US`)
+- ⏳ `attendance_alert` - Created, waiting for approval (language: `en`)
 
 ### Create New Templates
 1. Go to https://business.facebook.com/

@@ -31,6 +31,29 @@ credentials.json
 service-account.json
 
 # ============================================
+# Python
+# ============================================
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.env/
+virtualenv/
+.virtualenv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ============================================
 # Node.js
 # ============================================
 # Dependencies
@@ -211,6 +234,13 @@ whatsapp_plugin/node_modules/
 whatsapp_plugin/dist/
 whatsapp_plugin/logs/
 whatsapp_plugin/*.log
+
+# PhonePe Payment Plugin
+phonepe_plugin/.env
+phonepe_plugin/node_modules/
+phonepe_plugin/dist/
+phonepe_plugin/logs/
+phonepe_plugin/*.log
 
 # ============================================
 # Uploads & User Content
